@@ -1,0 +1,16 @@
+# Codex CLI
+model = "gpt-5-codex"
+
+[mcp_servers.github]
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-github@2025.4.8"]
+env_vars = ["GITHUB_TOKEN"]
+startup_timeout_sec = 20
+
+[mcp_servers.context7]
+command = "npx"
+args = ["-y", "@upstash/context7-mcp@2.1.0"]
+
+[mcp_servers.remote-search]
+url = "https://mcp.example.com/mcp"
+env_http_headers = { Authorization = "SEARCH_TOKEN" }

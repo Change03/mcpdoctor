@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCPDoctor — convert and diagnose MCP configuration</title>
+<meta name="description" content="Convert MCP config between Claude Desktop, Claude Code, Cursor, VS Code and Codex, and find the broken fields and leaked tokens before your client does. Runs entirely in your browser.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f6fed'/%3E%3Cpath d='M9 22V10m0 0h6a4 4 0 0 1 0 8H9m9-8v12' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="currentColor" opacity=".12"/><path d="M9 22V10m0 0h6a4 4 0 0 1 0 8H9m9-8v12" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>MCPDoctor</span>
+    </a>
+    <nav>
+      <a href="https://github.com/Change03/mcpdoctor" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://hwmich5.gumroad.com/l/mcpdoctor" target="_blank" rel="noopener" class="pro">Pro $19</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>One MCP config. Five clients.</h1>
+    <p class="lede">Paste a config from Claude Desktop, Claude Code, Cursor, VS Code or Codex. Get it in another client's format, plus every field, placeholder and leaked token that will break it — before the client does.</p>
+    <p class="privacy"><span class="dot"></span> Everything runs in this tab. No request is made with your config; no server sees it.</p>
+  </section>
+
+  <section class="tool">
+    <div class="pane">
+      <div class="pane-head">
+        <label for="source">From</label>
+        <select id="source"></select>
+        <span class="path" id="source-path"></span>
+        <button type="button" class="ghost" id="sample">Load sample</button>
+      </div>
+      <div class="editor" id="drop">
+        <textarea id="input" spellcheck="false" placeholder='Paste your MCP config here — JSON, JSONC or TOML.
+
+{
+  "mcpServers": {
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github@2025.4.8"],
+      "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_..." }
+    }
+  }
+}'></textarea>
+        <div class="drop-hint">Drop a config file</div>
+      </div>
+      <p class="hint" id="detected"></p>
+    </div>
+
+    <div class="pane">
+      <div class="pane-head">
+        <label for="target">To</label>
+        <select id="target"></select>
+        <span class="path" id="target-path"></span>
+        <button type="button" class="ghost" id="copy">Copy</button>
+        <button type="button" class="ghost" id="download">Download</button>
+      </div>
+      <pre class="output" id="output" aria-live="polite"></pre>
+      <div class="convert-warnings" id="convert-warnings"></div>
+    </div>
+  </section>
+
+  <section class="diagnose">
+    <div class="score-card" id="score-card">
+      <div class="score-ring" id="ring"><span id="score">—</span><small>/100</small></div>
+      <div class="score-meta">
+        <h2>Diagnosis</h2>
+        <p id="counts">Paste a config above.</p>
+        <p class="grade" id="grade"></p>
+      </div>
+    </div>
+    <ul class="findings" id="findings"></ul>
+  </section>
+
+  <section class="grid3">
+    <article class="card">
+      <h3>Why configs break</h3>
+      <p>Every client grew its own dialect: <code>mcpServers</code> vs <code>servers</code>, <code>${'{'}VAR{'}'}</code> vs <code>${'{'}env:VAR{'}'}</code> vs an <code>inputs</code> prompt, and TOML on the Codex side. A file that works in Cursor silently does nothing in Claude Desktop.</p>
+    </article>
+    <article class="card">
+      <h3>What this checks</h3>
+      <p>Syntax (comments, trailing commas), required fields per transport, unknown keys, undefined variables, hardcoded <code>sk-</code>, <code>ghp_</code>, <code>xoxb-</code>, <code>AIza</code> and Bearer tokens, plain-HTTP endpoints, unpinned <code>npx</code> packages, and approval-bypass flags.</p>
+    </article>
+    <article class="card">
+      <h3>Get the CLI</h3>
+      <p><code>npx mcpdoctor convert .cursor/mcp.json --to vscode</code></p>
+      <p class="muted">The core is MIT and offline. <a href="https://github.com/Change03/mcpdoctor" target="_blank" rel="noopener">Source</a> · <a href="https://hwmich5.gumroad.com/l/mcpdoctor" target="_blank" rel="noopener">Pro: --fix, --probe, audit reports, 20 recipes</a></p>
+    </article>
+  </section>
+
+  <footer class="foot">
+    <p>MCPDoctor · MIT core · runs offline · <a href="https://github.com/Change03/mcpdoctor" target="_blank" rel="noopener">github.com/Change03/mcpdoctor</a></p>
+    <p class="muted">Client formats change. If your client drifts, open an issue — the adapters are one file each.</p>
+  </footer>
+</main>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>

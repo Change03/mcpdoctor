@@ -1,0 +1,15 @@
+{
+  // Cursor accepts comments and trailing commas in mcp.json.
+  "mcpServers": {
+    "postgres": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-postgres@0.6.2", "postgresql://app:pa55word@localhost:5432/app"],
+    },
+    "sentry": {
+      "url": "https://mcp.sentry.dev/sse",
+      "headers": {
+        "Authorization": "Bearer ${env:SENTRY_TOKEN}"
+      },
+    },
+  },
+}

@@ -1,0 +1,29 @@
+{
+  "name": "mcpdoctor",
+  "version": "1.0.0",
+  "description": "Convert MCP configuration between Claude Desktop, Claude Code, Cursor, VS Code and Codex \u2014 and diagnose what will break before your client does.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "mcpdoctor": "bin/mcpdoctor.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "claude",
+    "cursor",
+    "vscode",
+    "codex",
+    "config",
+    "security"
+  ]
+}

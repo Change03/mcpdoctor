@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.bak
+*.bak.*
+.env
+.env.*
+!docs/.env.example
