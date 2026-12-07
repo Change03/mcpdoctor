@@ -1,8 +1,17 @@
 # MCPDoctor
 
-**Convert MCP configuration between five clients, and find what will break before the client does.**
+**One MCP server, five config files. Convert between them — and find out what will break before the client does.**
 
-Claude Desktop, Claude Code, Cursor, VS Code (Copilot) and OpenAI Codex each read a different file, in a different shape. The same MCP server has to be written five ways:
+## The problem
+
+You add a GitHub MCP server to Cursor. It works. Then:
+
+- you copy the same server into Claude Desktop, the client starts, and the tool is simply not there — a remote server was never supported in that file;
+- `${env:GITHUB_TOKEN}` means nothing to a client that expects `${VAR}`, and VS Code wants the token declared as an input prompt instead;
+- someone left a comment in the file, so Claude Desktop's strict JSON parser and Codex's TOML parser both reject the whole thing, silently;
+- the file you were about to commit still holds the real token you pasted while testing.
+
+The same server, five dialects:
 
 | | file | top-level key | remote servers | variables |
 | --- | --- | --- | --- | --- |
@@ -12,12 +21,16 @@ Claude Desktop, Claude Code, Cursor, VS Code (Copilot) and OpenAI Codex each rea
 | VS Code | `.vscode/mcp.json` | `servers` | `type: http` | `${input:name}` + `inputs` |
 | Codex | `~/.codex/config.toml` | `[mcp_servers.*]` | `url` | `env_vars` |
 
-MCPDoctor reads any of them and writes any of them, then tells you what is wrong with the result — in the terminal, in a report, or in your browser.
+MCPDoctor reads any of them, writes any of them, and tells you what is wrong with the result — in the terminal, in the browser, or in a report you can attach to a pull request.
 
-```
-npx github:Change03/mcpdoctor convert .cursor/mcp.json --to vscode -o .vscode/mcp.json
+## Try it, free, in two minutes
+
+```bash
 npx github:Change03/mcpdoctor doctor .mcp.json
+npx github:Change03/mcpdoctor convert .cursor/mcp.json --to vscode -o .vscode/mcp.json
 ```
+
+Or in the browser, with nothing installed: <https://change03.github.io/mcpdoctor/>. It is a static page — your config is parsed in the tab and no request carries it anywhere.
 
 ## Free core (MIT)
 
@@ -37,7 +50,7 @@ It translates what actually differs, instead of copying keys:
 * **Comments and trailing commas** in a JSONC file are accepted on read and gone on write, because two of the five clients reject them.
 * **Unknown keys** are reported, not silently invented.
 
-### `doctor` — the checks
+### `doctor` — what is wrong with the file
 
 ```
 $ mcpdoctor doctor .cursor/mcp.json
@@ -75,6 +88,74 @@ mcpdoctor doctor .mcp.json --json | jq '.findings[] | select(.severity=="error")
 
 Everything runs offline. `doctor` never starts a server and never sends your config anywhere.
 
+## MCPDoctor Pro — $19
+
+Pro is sold as a separate bundle and its source is not in this repository. It adds:
+
+### 1. The config that has been broken in three clients → `fix`
+
+`fix` is a rewrite, not a warning. It removes the comments and trailing commas that make strict parsers reject the file, turns every literal token and password into a variable, and prints the plan first:
+
+```
+$ mcpdoctor fix .mcp.json
+Fix plan — 2 change(s)
+✔ Removed 1 comment(s) that strict JSON rejects.
+✔ Removed 3 trailing comma(s).
+• github env.GITHUB_PERSONAL_ACCESS_TOKEN  GitHub token → ${GITHUB_PERSONAL_ACCESS_TOKEN}
+• postgres args[2]  Password in URL → ${DATABASE_URL}
+
+Variables to set: GITHUB_PERSONAL_ACCESS_TOKEN, DATABASE_URL
+
+Dry run. Add --write to update the file, or --out <path> to write a copy.
+```
+
+Add `--write` and it keeps a `.bak` (never overwriting an existing one), writes the file, re-parses it and re-runs the doctor on its own output. `--env-template .env.example` writes the list of variables to fill in — **names only, never values** — so the step between "the token is out of the file" and "the server can read it again" is one copy-paste, not a hunt through git history. It refuses to touch a file it cannot parse, and when it has moved a token out, it tells you to rotate it: the old value is still in the backup.
+
+### 2. "The server just does not start" → `probe`
+
+`doctor` reads the file; `probe` runs the thing. It resolves each `command` on `PATH`, starts it, and speaks MCP to it:
+
+```
+$ mcpdoctor probe .mcp.json
+✔ fake (node) — fake-mcp 1.2.3
+   initialize ok · 2 tools
+```
+
+You get the server name, protocol version and tool count, or the exact reason it failed: binary not found, timeout, non-zero exit code, HTTP 401. Remote servers get a real `initialize` POST. Nothing is installed, nothing is written, and each child is shut down (SIGTERM, then SIGKILL) as soon as its answer has been read. This is the check that separates "the JSON is valid" from "the server answers" — two different failures that look identical in the client.
+
+### 3. A config that has to be reviewed, not just read → `report`
+
+```bash
+mcpdoctor report .mcp.json --probe --html audit.html --md audit.md
+```
+
+One self-contained HTML file plus the Markdown version: the score, every finding with its fix, and the probe table, in a file you can attach to the pull request or send to whoever owns the integration. No CSS to load, no assets to miss — the HTML opens on a machine with no network.
+
+### 4. The next server you add → `recipes`, `init`, and the team checklist
+
+```bash
+mcpdoctor recipes postgres --client cursor    # a working config, pinned version, env names, risk level
+mcpdoctor init cursor                        # a .cursor/mcp.json that already works
+```
+
+20 recipes — filesystem, git, github, postgres, sqlite, playwright, slack, notion, linear, sentry, stripe, supabase and the rest — each with the exact command, the environment variables it needs, a risk level and a short checklist, rendered for whichever of the five clients you ask for. Five `init` templates start a client from a file that parses. The team checklist is the set of questions to ask before an MCP server reaches a shared repository.
+
+<https://hwmich5.gumroad.com/l/mcpdoctor>
+
+## Free vs Pro
+
+| | Free (MIT) | Pro — $19 |
+| --- | --- | --- |
+| `convert` — five clients, both directions | ✓ | ✓ |
+| `doctor` — syntax, schema, secrets, placeholders, portability | ✓ | ✓ |
+| Web tool — convert and diagnose in the tab, nothing uploaded | ✓ | ✓ |
+| `--json` output and exit codes for CI | ✓ | ✓ |
+| `fix` — rewrite the file, `${VAR}` extraction, `.bak`, `.env.example` | — | ✓ |
+| `probe` — start each server, speak MCP, report what came back | — | ✓ |
+| `report` — self-contained HTML and Markdown audit | — | ✓ |
+| 20 server recipes · 5 client templates · team checklist | — | ✓ |
+| Source code | in this repository | separate zip |
+
 ## Install
 
 ```bash
@@ -86,23 +167,6 @@ npx github:Change03/mcpdoctor doctor .mcp.json
 ```
 
 Node 18 or newer. No dependencies, no build step.
-
-## Web tool
-
-<https://change03.github.io/mcpdoctor/> — the same converter and doctor in one page. It is a static site with no backend: your config is parsed in the tab, and the page makes no request with it. Useful for a config you would rather not paste into a website.
-
-## MCPDoctor Pro — $19
-
-Pro is sold as a separate bundle and its source is not in this repository. It adds:
-
-* **`fix`** — rewrites the file: comments and trailing commas out, literal tokens replaced with `${VAR}`, a config that finally parses in the strict clients. It keeps a `.bak`, and writes a `.env.example` with **names only, never values**. `--write` to apply, otherwise it is a dry run.
-* **`probe`** — resolves each `command` on `PATH`, then starts it and speaks MCP: `initialize`, `tools/list`, and back with the server name, protocol version and tool count — or the exact reason it failed (missing binary, timeout, exit code, 401). Remote servers get a real `initialize` POST.
-* **`report`** — a self-contained HTML audit plus Markdown, with the score, every finding and its fix, and the probe table. Attach it to a PR or send it to whoever owns the config.
-* **20 server recipes** — filesystem, git, github, postgres, playwright, slack, notion, stripe and the rest, each with the exact command, the env names, a risk level and a checklist. `mcpdoctor recipes postgres --client cursor` prints the config.
-* **5 client templates** — `mcpdoctor init cursor` writes a working `.cursor/mcp.json`.
-* **Team checklist** — the review questions to ask before an MCP server reaches a shared repository.
-
-<https://hwmich5.gumroad.com/l/mcpdoctor>
 
 ## What it does not do
 
