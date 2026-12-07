@@ -3,11 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MCPDoctor — convert and diagnose MCP configuration</title>
+<title>MCP Config Converter — Claude, Cursor, VS Code, Codex | MCPDoctor</title>
 <meta name="description" content="Convert MCP config between Claude Desktop, Claude Code, Cursor, VS Code and Codex, and find the broken fields and leaked tokens before your client does. Runs entirely in your browser.">
 <meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://change03.github.io/mcpdoctor/">
+<meta name="robots" content="index,follow">
+<meta name="author" content="Change03">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MCPDoctor">
+<meta property="og:title" content="MCP config converter for Claude, Cursor, VS Code and Codex">
+<meta property="og:description" content="Paste an MCP config and get it in another client's format, plus every field, placeholder and leaked token that will break it. Runs in your browser.">
+<meta property="og:image" content="https://change03.github.io/mcpdoctor/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://change03.github.io/mcpdoctor/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MCP config converter for Claude, Cursor, VS Code and Codex">
+<meta name="twitter:description" content="Convert MCP config between five clients and catch the broken fields, placeholders and leaked tokens before your client does.">
+<meta name="twitter:image" content="https://change03.github.io/mcpdoctor/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f6fed'/%3E%3Cpath d='M5 16h5l2.5-6 4 12 2.5-6h8' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="./style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"MCPDoctor","url":"https://change03.github.io/mcpdoctor/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","description":"Convert MCP server configuration between Claude Desktop, Claude Code, Cursor, VS Code and Codex, and diagnose invalid fields, undefined variables and leaked API tokens in the config.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isAccessibleForFree":true,"featureList":["MCP config conversion between five clients","JSON, JSONC and TOML input","Required-field and unknown-key checks","Undefined variable detection","Leaked token detection","Unpinned npx package and plain-HTTP endpoint warnings"],"sameAs":["https://github.com/Change03/mcpdoctor"]}
+</script>
 </head>
 <body>
 <header class="top">
@@ -94,6 +112,17 @@
       <p><code>npx github:Change03/mcpdoctor convert .cursor/mcp.json --to vscode</code></p>
       <p class="muted">The core is MIT and offline. <a href="https://github.com/Change03/mcpdoctor" target="_blank" rel="noopener">Source</a> · <a href="https://hwmich5.gumroad.com/l/mcpdoctor" target="_blank" rel="noopener">Pro: --fix, --probe, audit reports, 20 recipes</a></p>
     </article>
+  </section>
+
+  <section class="cta">
+    <div class="cta-text">
+      <h2>Need the fixes, not just the diagnosis?</h2>
+      <p>The free tool and CLI core are MIT and run offline. Pro adds <code>--fix</code>, <code>--probe</code>, audit reports and 20 client recipes.</p>
+    </div>
+    <div class="cta-actions">
+      <a class="btn primary" href="https://hwmich5.gumroad.com/l/mcpdoctor" target="_blank" rel="noopener">Get Pro — $19</a>
+      <a class="btn" href="https://github.com/Change03/mcpdoctor" target="_blank" rel="noopener">Source on GitHub</a>
+    </div>
   </section>
 
   <footer class="foot">

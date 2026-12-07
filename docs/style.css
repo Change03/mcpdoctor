@@ -130,6 +130,16 @@ textarea:focus { outline: none; }
 .card p:last-child { margin-bottom: 0; }
 .muted { color: var(--muted); }
 
+.cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 22px 24px; margin-bottom: 32px; }
+.cta-text { max-width: 640px; }
+.cta-text h2 { font-size: 18px; margin: 0 0 6px; letter-spacing: -0.02em; }
+.cta-text p { margin: 0; font-size: 13.5px; color: var(--muted); }
+.cta-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-block; font-size: 14px; font-weight: 600; padding: 10px 16px; border-radius: 9px; border: 1px solid var(--line-strong); color: var(--fg); }
+.btn:hover { text-decoration: none; border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { filter: brightness(1.08); color: #fff; }
+
 .foot { border-top: 1px solid var(--line); padding: 20px 0 40px; font-size: 13px; color: var(--muted); }
 .foot p { margin: 0 0 6px; }
 
