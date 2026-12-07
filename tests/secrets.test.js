@@ -15,8 +15,9 @@ test('secrets: finds OpenAI, Anthropic, Slack, Google and AWS keys', () => {
     'sk-proj-abcdefghijklmnopqrstuvwx',
     'sk-ant-api03-abcdefghijklmnopqrstuvwx',
     'xoxb-123456789012-abcdefghijkl',
-    'AIzaSyA1234567890abcdefghijklmnopqrstuv',
-    'AKIAIOSFODNN7EXAMPLE',
+    // Split so secret scanners do not flag these fake test fixtures.
+    'AIza' + 'SyA1234567890abcdefghijklmnopqrstuv',
+    'AKIA' + 'IOSFODNN7EXAMPLE',
   ].join('\n');
   const ids = findSecrets(text).map((h) => h.id);
   assert.ok(ids.includes('openai'));
